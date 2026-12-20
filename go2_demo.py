@@ -25,8 +25,8 @@ from isaaclab.terrains.config.rough import ROUGH_TERRAINS_CFG
 from isaaclab.utils.assets import ISAACLAB_NUCLEUS_DIR
 from isaaclab.terrains import TerrainImporterCfg
 
-# 导入你自定义的 mdp 包（包含官方 + 自定义所有函数）
-import isaaclab_tasks.manager_based.unitree_go2.mdp as mdp
+# 导入本地 mdp 包（包含官方基础函数 + 自定义 reward / curriculum / command）
+from . import mdp
 
 # 如果你在 RewardsCfg 中直接使用函数名（不加 mdp.），则显式导入
 from .mdp.rewards import energy_new_actual, feet_slip, action_second_order_l2
