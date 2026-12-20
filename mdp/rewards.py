@@ -84,21 +84,25 @@ def feet_slip(env, sensor_cfg: SceneEntityCfg, asset_cfg: SceneEntityCfg = Scene
 def action_second_order_l2(env, action_name: str = None):
     """
     二阶动作平滑性惩罚（动作加速度）
-    使用 ActionManager 的内部属性 _action, _prev_action, _prev_prev_action。
-    如果属性不存在，返回零惩罚。
+
+    Isaac Lab 3.x 的 ActionManager 只保留 ``_action`` 和 ``_prev_action``，
+    这里自行维护上上步动作 ``_aer_prev_prev_action``。如果内部属性不存在，返回零惩罚。
     """
     action_mgr = env.action_manager
-    try:
-        # 尝试获取当前动作、上一步、上上步
-        a_t = action_mgr._action
-        a_t1 = action_mgr._prev_action
-        a_t2 = action_mgr._prev_prev_action
-        # 如果有任何为 None，返回零
-        if a_t is None or a_t1 is None or a_t2 is None:
-            return torch.zeros(env.num_envs, device=env.device)
-        # 计算二阶差分
-        second_diff = a_t - 2 * a_t1 + a_t2
-        return torch.sum(second_diff ** 2, dim=-1)
-    except (AttributeError, TypeError):
-        # 如果属性不存在或类型错误，返回零
+    a_t = getattr(action_mgr, "_action", None)
+    a_t1 = getattr(action_mgr, "_prev_action", None)
+    if a_t is None or a_t1 is None:
         return torch.zeros(env.num_envs, device=env.device)
+
+    a_t2 = getattr(action_mgr, "_aer_prev_prev_action", None)
+    if a_t2 is None:
+        a_t2 = torch.zeros_like(a_t)
+    # 环境 reset 后动作历史会被清零，避免第一帧用到旧 episode 的历史动作
+    fresh = env.episode_length_buf <= 1
+    if fresh.any():
+        a_t2 = torch.where(fresh.unsqueeze(-1), torch.zeros_like(a_t2), a_t2)
+
+    second_diff = a_t - 2 * a_t1 + a_t2
+    # 供下一步使用：保存当前的上一步动作
+    action_mgr._aer_prev_prev_action = a_t1.clone()
+    return torch.sum(second_diff ** 2, dim=-1)

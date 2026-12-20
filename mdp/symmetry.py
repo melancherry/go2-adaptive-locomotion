@@ -89,9 +89,17 @@ def _mirror_observation_group(
             mirrored[..., term_slice] = term * term.new_tensor([1.0, -1.0, 1.0])
         elif term_name == "velocity_commands":
             mirrored[..., term_slice] = term * term.new_tensor([1.0, -1.0, -1.0])
-        elif term_name in {"joint_pos_rel", "joint_vel_rel", "joint_effort", "last_action"}:
+        elif term_name in {
+            "joint_pos_rel",
+            "joint_vel_rel",
+            "joint_effort",
+            "last_action",
+            "joint_pos",
+            "joint_vel",
+            "actions",
+        }:
             mirrored[..., term_slice] = _mirror_joint_data(term)
-        elif term_name == "height_scanner":
+        elif term_name in {"height_scanner", "height_scan"}:
             mirrored[..., term_slice] = _mirror_height_scan(term)
         else:
             raise ValueError(

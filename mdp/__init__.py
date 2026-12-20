@@ -5,7 +5,7 @@
 
 # 从官方基础模块导入所有函数
 from isaaclab.envs.mdp import *  # noqa: F401, F403
-from isaaclab_tasks.manager_based.locomotion.velocity.mdp import *  # noqa: F401, F403
+from isaaclab_tasks.core.velocity.mdp import *  # noqa: F401, F403
 from .commands import UniformLevelVelocityCommandCfg
 # 从你的自定义模块导入所有函数（⚠️ 必须放在后面，防止被官方同名函数覆盖）
 from .rewards import *

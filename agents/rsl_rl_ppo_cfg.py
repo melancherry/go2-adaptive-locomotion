@@ -15,7 +15,7 @@ from isaaclab_rl.rsl_rl import (
     RslRlPpoAlgorithmCfg,
     RslRlSymmetryCfg,
 )
-from isaaclab_tasks.manager_based.unitree_go2.mdp.symmetry import compute_symmetric_states
+from ..mdp.symmetry import compute_symmetric_states
 from .. import mdp
 
 
@@ -25,6 +25,7 @@ class PPORunnerCfg(RslRlOnPolicyRunnerCfg):
     max_iterations = 50000
     save_interval = 100
     experiment_name = "go2_demo"
+    obs_groups = {"actor": ["policy"], "critic": ["policy"]}
     policy = RslRlPpoActorCriticCfg(
         init_noise_std=1.0,
         actor_hidden_dims=[512, 256, 128],
