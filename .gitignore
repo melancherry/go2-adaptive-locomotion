@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Isaac Lab / RSL-RL outputs
+logs/
+outputs/
+runs/
+wandb/
+*.pt
+*.pth
+*.onnx
+*.mp4
+*.mov
+*.avi
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

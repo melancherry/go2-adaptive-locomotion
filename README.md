@@ -1,39 +1,110 @@
-# 宇树go2机器狗-AERadaptive
+# Unitree GO2 Adaptive Locomotion (AERadaptive)
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+从 Gitee 迁移的 Unitree GO2 四足运动控制任务包，用于 Isaac Lab / Isaac Sim 中的粗糙地形运动强化学习。
 
-#### 软件架构
-软件架构说明
+当前仓库以**代码实现**为主：包含环境配置、奖励、课程、对称性增强，以及 PPO / 教师-学生蒸馏 / 学生微调配置。训练曲线、权重、视频、ONNX 和 MuJoCo sim-to-sim 结果尚未随仓库发布。
 
+- 作品集页面：[GO2 Adaptive Locomotion](https://github.com/melancherry/embodied-ai-portfolio/blob/main/projects/go2-adaptive-control.md)
+- 源仓库：[cocoknow/yushugo2jiqigouaeradaptive](https://gitee.com/cocoknow/yushugo2jiqigouaeradaptive)
 
-#### 安装教程
+## 项目目标
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+在 Isaac Lab / Isaac Sim 中训练 Unitree GO2 的粗糙地形运动策略，并通过教师-学生蒸馏，把依赖特权观测的教师策略蒸馏成只依赖本体感知的学生策略，降低 sim-to-real 的观测差距。
 
-#### 使用说明
+核心问题：部署时学生没有特权观测，如何保持粗糙地形上的运动鲁棒性？
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## 当前状态
 
-#### 参与贡献
+已实现：
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+- GO2 粗糙地形环境：地形生成、机器人、观测、动作、命令、事件、奖励、课程和终止条件。
+- 自定义 AER 奖励管理器：将正奖励与指数形式的惩罚项组合。
+- 自定义奖励：能量效率、足端滑动惩罚、二阶动作平滑惩罚。
+- 速度指令课程：跟踪奖励达标后扩大速度命令范围。
+- 左右对称增强：镜像观测和动作。
+- PPO、教师-学生蒸馏、学生 PPO 微调三套 runner 配置。
+- 随机摩擦、质量、质心、初始位姿和推力扰动。
 
+尚未包含：
 
-#### 特技
+- 训练曲线、训练日志和 reward breakdown。
+- checkpoint、ONNX 文件和部署脚本。
+- MuJoCo sim-to-sim 脚本和结果。
+- 地形遍历视频。
+- 缺失的 `go2_demo_velocity.py`：`Go2-velocity-Distill-v0` 注册项指向该文件，但 Gitee 快照中没有这个文件。
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+## 仓库结构
+
+```text
+.
+├── __init__.py
+├── aer_env.py
+├── go2_demo.py
+├── mdp/
+│   ├── commands.py
+│   ├── curriculums.py
+│   ├── rewards.py
+│   └── symmetry.py
+├── agents/
+│   └── rsl_rl_ppo_cfg.py
+├── LICENSE
+├── README.md
+└── README.en.md
+```
+
+## 核心文件
+
+| 文件 | 作用 |
+|---|---|
+| `go2_demo.py` | GO2 粗糙地形环境、观测、命令、事件、奖励、课程和终止条件 |
+| `aer_env.py` | 自定义 AER 奖励管理器和环境类 |
+| `mdp/rewards.py` | 能量奖励、足端滑动惩罚、二阶动作平滑惩罚 |
+| `mdp/curriculums.py` | 线速度和角速度命令课程 |
+| `mdp/symmetry.py` | 左右对称观测/动作增强 |
+| `agents/rsl_rl_ppo_cfg.py` | PPO、蒸馏、学生 PPO 微调配置 |
+
+## 环境与依赖
+
+- Isaac Lab / Isaac Sim
+- RSL-RL
+- PyTorch
+- Gymnasium
+
+这是一个 **Isaac Lab task package**，不是可以脱离 Isaac Lab 独立运行的训练项目。实际使用时需要把包放入 Isaac Lab 的任务扩展路径，或通过 `PYTHONPATH` 暴露给 Isaac Lab；具体路径取决于 Isaac Lab 版本。
+
+## 任务 ID 与训练入口
+
+`__init__.py` 注册了两个任务：
+
+- `Go2-Demo-v0`：GO2 粗糙地形 PPO 任务。
+- `Go2-velocity-Distill-v0`：GO2 蒸馏任务；指向 `go2_demo_velocity.py`，该文件当前缺失。
+
+在 Isaac Lab 环境中的示例命令：
+
+```bash
+python scripts/reinforcement_learning/rsl_rl/train.py \
+  --task Go2-Demo-v0 \
+  --headless
+```
+
+命令路径和参数会随 Isaac Lab 版本变化，以上是示例，不是已验证的固定入口。
+
+## 已知缺口
+
+- `go2_demo_velocity.py` 缺失，蒸馏任务暂时不能直接运行。
+- 没有训练日志、训练曲线、checkpoint、ONNX 和 MuJoCo sim-to-sim 结果。
+- 没有视频证据。
+- 简历中提到的“自适应地形课程”在当前公开代码中更明确的是粗糙地形生成和速度命令课程；单独的地形等级课程不够明确。
+- Gitee 快照中的 `unitree_go2_env_cfg.py` 是 Isaac Lab cartpole 模板残留，迁移时已删除。
+- 源仓库 README 是 Gitee 默认模板，迁移时已替换。
+
+## 证据边界
+
+- 当前是**仿真项目**，没有真机 GO2 部署。
+- 没有公开的训练曲线、成功率或 sim-to-sim 指标。
+- 不是 benchmark 提交，不声称 SOTA。
+- 不声称已经完成 sim-to-real。
+
+## 许可证
+
+本仓库使用 Mulan PSL v2。部分文件源自 Isaac Lab，带有 BSD-3-Clause 版权声明。

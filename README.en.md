@@ -1,36 +1,110 @@
-# 宇树go2机器狗-AERadaptive
+# Unitree GO2 Adaptive Locomotion (AERadaptive)
 
-#### Description
-{**When you're done, you can delete the content in this README and update the file with details for others getting started with your repository**}
+A Unitree GO2 quadruped locomotion task package migrated from Gitee for Isaac Lab / Isaac Sim.
 
-#### Software Architecture
-Software architecture description
+The repository currently contains **implementation code**: environment configuration, rewards, curriculum, symmetry augmentation, and PPO / teacher-student distillation / student fine-tuning configs. Training curves, checkpoints, videos, ONNX files, and MuJoCo sim-to-sim results are not included yet.
 
-#### Installation
+- Portfolio page: [GO2 Adaptive Locomotion](https://github.com/melancherry/embodied-ai-portfolio/blob/main/projects/go2-adaptive-control.md)
+- Source: [cocoknow/yushugo2jiqigouaeradaptive](https://gitee.com/cocoknow/yushugo2jiqigouaeradaptive)
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## Project Goal
 
-#### Instructions
+Train a robust rough-terrain locomotion policy for Unitree GO2 in Isaac Lab / Isaac Sim, then distill a privileged teacher policy into a student policy that uses only proprioceptive observations at deployment time.
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+Core question: how can a legged policy stay robust on rough terrain when the deployed student does not have the teacher's privileged observations?
 
-#### Contribution
+## Current Status
 
-1.  Fork the repository
-2.  Create Feat_xxx branch
-3.  Commit your code
-4.  Create Pull Request
+Implemented:
 
+- GO2 rough-terrain environment: terrain generation, robot, observations, actions, commands, events, rewards, curriculum, and terminations.
+- Custom AER reward manager: combines positive rewards with an exponential penalty term.
+- Custom rewards: energy efficiency, foot-slip penalty, and second-order action smoothness.
+- Velocity-command curriculum: expands the command range after tracking reward is high.
+- Left-right symmetry augmentation for observations and actions.
+- Three runner configs: PPO, teacher-student distillation, and student PPO fine-tuning.
+- Randomized friction, mass, center of mass, reset pose, and push disturbances.
 
-#### Gitee Feature
+Not included yet:
 
-1.  You can use Readme\_XXX.md to support different languages, such as Readme\_en.md, Readme\_zh.md
-2.  Gitee blog [blog.gitee.com](https://blog.gitee.com)
-3.  Explore open source project [https://gitee.com/explore](https://gitee.com/explore)
-4.  The most valuable open source project [GVP](https://gitee.com/gvp)
-5.  The manual of Gitee [https://gitee.com/help](https://gitee.com/help)
-6.  The most popular members  [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+- Training logs, training curves, and reward breakdown.
+- Checkpoints, ONNX files, and deployment scripts.
+- MuJoCo sim-to-sim scripts and results.
+- Terrain traversal videos.
+- The missing `go2_demo_velocity.py` file: `Go2-velocity-Distill-v0` points to it, but the Gitee snapshot does not contain it.
+
+## Repository Layout
+
+```text
+.
+├── __init__.py
+├── aer_env.py
+├── go2_demo.py
+├── mdp/
+│   ├── commands.py
+│   ├── curriculums.py
+│   ├── rewards.py
+│   └── symmetry.py
+├── agents/
+│   └── rsl_rl_ppo_cfg.py
+├── LICENSE
+├── README.md
+└── README.en.md
+```
+
+## Core Files
+
+| File | Purpose |
+|---|---|
+| `go2_demo.py` | GO2 rough-terrain environment, observations, commands, events, rewards, curriculum, and terminations |
+| `aer_env.py` | Custom AER reward manager and environment class |
+| `mdp/rewards.py` | Energy reward, foot-slip penalty, and second-order action smoothness penalty |
+| `mdp/curriculums.py` | Linear and angular velocity command curriculum |
+| `mdp/symmetry.py` | Left-right symmetric observation/action augmentation |
+| `agents/rsl_rl_ppo_cfg.py` | PPO, distillation, and student PPO fine-tuning configs |
+
+## Requirements
+
+- Isaac Lab / Isaac Sim
+- RSL-RL
+- PyTorch
+- Gymnasium
+
+This is an **Isaac Lab task package**, not a standalone training project. It must be placed in an Isaac Lab task extension path or exposed to Isaac Lab through `PYTHONPATH`; the exact path depends on the Isaac Lab version.
+
+## Task IDs and Training Entry Point
+
+`__init__.py` registers two tasks:
+
+- `Go2-Demo-v0`: GO2 rough-terrain PPO task.
+- `Go2-velocity-Distill-v0`: GO2 distillation task; it points to `go2_demo_velocity.py`, which is currently missing.
+
+Example command inside an Isaac Lab environment:
+
+```bash
+python scripts/reinforcement_learning/rsl_rl/train.py \
+  --task Go2-Demo-v0 \
+  --headless
+```
+
+The script path and arguments depend on the Isaac Lab version. The command above is an example, not a fixed verified entry point.
+
+## Known Gaps
+
+- `go2_demo_velocity.py` is missing, so the distillation task cannot run yet.
+- No training logs, training curves, checkpoints, ONNX files, or MuJoCo sim-to-sim results.
+- No video evidence.
+- The "adaptive terrain curriculum" described in the resume is only partly represented in the public code: the repository has rough-terrain generation and a velocity-command curriculum, but a separate terrain-level curriculum is not clearly present.
+- `unitree_go2_env_cfg.py` in the Gitee snapshot was an unused Isaac Lab cartpole template and was removed during migration.
+- The Gitee README was the default template and was replaced during migration.
+
+## Boundary Statement
+
+- This is a **simulation-only** project; there is no real GO2 deployment.
+- There are no published training curves, success rates, or sim-to-sim metrics.
+- This is not a benchmark submission and does not claim SOTA.
+- No claim of completed sim-to-real transfer.
+
+## License
+
+Mulan PSL v2. Some files originate from Isaac Lab and carry BSD-3-Clause headers.
