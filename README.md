@@ -28,11 +28,24 @@
 
 尚未包含：
 
-- 训练曲线、训练日志和 reward breakdown。
+- 完整训练曲线、训练日志和 reward breakdown（`results/` 中只有一次 80 次迭代的 smoke test）。
 - checkpoint、ONNX 文件和部署脚本。
 - MuJoCo sim-to-sim 脚本和结果。
-- 地形遍历视频。
+- 地形遍历视频（`results/go2_rough_demo.mp4` 是使用官方预训练策略的单段演示）。
 - 缺失的 `go2_demo_velocity.py`：`Go2-velocity-Distill-v0` 注册项指向该文件，但 Gitee 快照中没有这个文件。
+
+## 本地验证结果
+
+2026-12-20 在 Isaac Sim 6.2 / Isaac Lab 3.0 / rsl-rl 5.5.1 上做了一次快速验证，产物在
+[`results/`](results/README.md)：
+
+- `results/go2_rough_demo.mp4`：10 s Go2 粗糙地形行走演示（策略为 Isaac Lab 官方
+  `Isaac-Velocity-Rough-UnitreeGo2` 预训练 checkpoint，不是本仓库训练出的策略）。
+- `results/loss_curve.png`、`results/train_losses.csv`：本仓库 `Go2-Demo-v0` 的
+  80 次 PPO 迭代 loss 记录（smoke test，未训出可用策略）。
+- `results/loss_terms_zero.csv`、`results/loss_terms_random.csv`：15 个奖励项的加权均值。
+
+详见 [`results/README.md`](results/README.md)。
 
 ## 仓库结构
 
@@ -48,6 +61,11 @@
 │   └── symmetry.py
 ├── agents/
 │   └── rsl_rl_ppo_cfg.py
+├── results/
+│   ├── go2_rough_demo.mp4
+│   ├── loss_curve.png
+│   ├── train_losses.csv
+│   └── README.md
 ├── LICENSE
 ├── README.md
 └── README.en.md

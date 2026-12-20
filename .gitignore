@@ -21,3 +21,6 @@ wandb/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Published demo artifacts (keep the results video despite the global media ignore)
+!results/*.mp4

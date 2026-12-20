@@ -1,0 +1,16 @@
+term,weight,mean_weighted
+track_lin_vel_xy_exp,1.8,1.3736550985090434
+track_ang_vel_z_exp,0.8,0.7102069450169801
+feet_air_time,0.8,0.0009049983270233497
+energy_new_actual,0.6,0.5695751992426813
+lin_vel_z_l2,-0.01,-0.0007084836736812229
+ang_vel_xy_l2,-0.001,-0.00045683731830134506
+flat_orientation_l2,-5.0,-0.14768696234743403
+dof_torques_l2,-0.0001,-0.031589908758978706
+dof_vel_l2,-0.0001,-0.001989986795626844
+dof_acc_l2,-2.5e-07,-0.004420905226669731
+action_rate_l2,-0.03,0.0
+action_second_order_l2,-0.1,0.0
+feet_slip,-0.04,-0.0034738652733018326
+undesired_contacts,-5.0,0.0
+dof_pos_limits,-1.0,0.0
