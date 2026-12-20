@@ -4,6 +4,7 @@
 
 当前仓库以**代码实现**为主：包含环境配置、奖励、课程、对称性增强，以及 PPO / 教师-学生蒸馏 / 学生微调配置。训练曲线、权重、视频、ONNX 和 MuJoCo sim-to-sim 结果尚未随仓库发布。
 
+- GitHub：[melancherry/go2-adaptive-locomotion](https://github.com/melancherry/go2-adaptive-locomotion)
 - 作品集页面：[GO2 Adaptive Locomotion](https://github.com/melancherry/embodied-ai-portfolio/blob/main/projects/go2-adaptive-control.md)
 - 源仓库：[cocoknow/yushugo2jiqigouaeradaptive](https://gitee.com/cocoknow/yushugo2jiqigouaeradaptive)
 

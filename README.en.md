@@ -4,6 +4,7 @@ A Unitree GO2 quadruped locomotion task package migrated from Gitee for Isaac La
 
 The repository currently contains **implementation code**: environment configuration, rewards, curriculum, symmetry augmentation, and PPO / teacher-student distillation / student fine-tuning configs. Training curves, checkpoints, videos, ONNX files, and MuJoCo sim-to-sim results are not included yet.
 
+- GitHub: [melancherry/go2-adaptive-locomotion](https://github.com/melancherry/go2-adaptive-locomotion)
 - Portfolio page: [GO2 Adaptive Locomotion](https://github.com/melancherry/embodied-ai-portfolio/blob/main/projects/go2-adaptive-control.md)
 - Source: [cocoknow/yushugo2jiqigouaeradaptive](https://gitee.com/cocoknow/yushugo2jiqigouaeradaptive)
 
