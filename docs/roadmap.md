@@ -1,3 +1,5 @@
+> 本文是 2026-12-20 左右的路线图记录；其中“只有 80 次 smoke test / 官方 checkpoint 视频”等状态已由后续 15 轮训练和 student 视频更新，当前状态以 README 和 [training-history.md](training-history.md) 为准。
+
 # GO2 项目路线图
 
 目标是让 GO2 四足运动控制项目形成可复现、可展示、可验证的算法证据：从当前代码和环境验证，推进到自有策略、教师-学生蒸馏、ONNX/MuJoCo sim-to-sim 和完整项目报告。

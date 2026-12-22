@@ -1,13 +1,13 @@
-# 本地验证结果（2026-12-20）
+# 训练与验证结果
 
 环境：Isaac Sim 6.2.0 / Isaac Lab 3.0.0 / rsl-rl-lib 5.5.1，GPU NVIDIA L40。
-这些产物是一次**快速验证**，不是完整训练结果。
+本目录同时包含后期 student 策略视频和早期 80 次迭代 smoke test；15 轮完整训练日志见 [docs/training-history.md](../docs/training-history.md)。
 
 ## 文件
 
 | 文件 | 说明 |
 |---|---|
-| `go2_rough_demo.mp4` | 10 s、50 fps、1280×720 的 Go2 粗糙地形行走视频 |
+| `go2_rough_demo.mp4` | 10 s、50 fps、1280×720 的最终 student 粗糙地形行走视频 |
 | `loss_curve.png` | 80 次 PPO 迭代的 loss 曲线 |
 | `train_losses.csv` | 逐 iteration 的 value / surrogate / entropy / symmetry loss 与平均动作标准差 |
 | `loss_terms_zero.csv` | 零动作 rollout 下 15 个奖励项的加权均值 |
@@ -15,15 +15,12 @@
 
 ## 演示视频
 
-- 环境与奖励使用本仓库 `Go2-Demo-v0`（`go2_demo.py` + `aer_env.py`）。
-- 策略使用 Isaac Lab 官方预训练 checkpoint，**不是本仓库训练出的策略**：
-  `https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/PretrainedCheckpoints/rsl_rl/Isaac-Velocity-Rough-UnitreeGo2_physx_none_rsl_rl.pt`
-  （Isaac-Velocity-Rough-UnitreeGo2，物理 PhysX、无渲染后端）。
-- 为使官方 checkpoint 的动作与训练时一致，演示时把 `actions.joint_pos.scale` 设为官方使用的 `0.25`；观测噪声关闭；命令设为前进 `0.4–0.5 m/s`；初始地形等级设为 0；关闭命令调试标记。
-- 录制结果：520 步（其中 500 步录制成 10 s 视频），0 次摔倒，前进 3.57 m，平均前进速度 0.342 m/s。
-- 生成脚本：工作目录中的 `record_demo.py`。
+- `go2_rough_demo.mp4` 为 15 轮训练后的最终 student 策略视频（项目记录）。
+- 早期说明中曾将该视频标为 Isaac Lab 官方 checkpoint 演示；该标注已根据项目记录更正。
+- 视频记录：520 步（其中 500 步录制成 10 s 视频），0 次摔倒，前进 3.57 m，平均前进速度 0.342 m/s。
+- 逐轮训练日志、最终 checkpoint 和生成脚本尚未随仓库发布。
 
-## PPO loss（smoke test）
+## PPO loss（早期 smoke test）
 
 - 配置：`PPORunnerCfg` 原始 PPO 超参（`num_steps_per_env=24`、5 epochs、4 minibatches、
   `lr=1e-3` adaptive、开启 symmetry data augmentation），8 个环境，80 次迭代，共 15,360 条

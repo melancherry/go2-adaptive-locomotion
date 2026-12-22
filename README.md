@@ -2,11 +2,12 @@
 
 从 Gitee 迁移的 Unitree GO2 四足运动控制任务包，用于 Isaac Lab / Isaac Sim 中的粗糙地形运动强化学习。
 
-当前仓库包含**代码实现、一次 PPO smoke test 和一个官方 checkpoint 演示视频**。完整训练曲线、自有 checkpoint、ONNX 和 MuJoCo sim-to-sim 结果尚未发布。
+当前仓库包含**代码实现、15 轮训练后的 student 策略视频，以及一次早期 PPO smoke test**。逐轮训练日志、最终 checkpoint、完整训练曲线、ONNX 和 MuJoCo sim-to-sim 结果尚未发布。
 
 - GitHub：[melancherry/go2-adaptive-locomotion](https://github.com/melancherry/go2-adaptive-locomotion)
 - 作品集页面：[GO2 Adaptive Locomotion](https://github.com/melancherry/embodied-ai-portfolio/blob/main/projects/go2-adaptive-control.md)
 - 路线图：[docs/roadmap.md](docs/roadmap.md)
+- 训练历史：[docs/training-history.md](docs/training-history.md)
 - 源仓库：[cocoknow/yushugo2jiqigouaeradaptive](https://gitee.com/cocoknow/yushugo2jiqigouaeradaptive)
 
 ## 项目目标
@@ -29,10 +30,10 @@
 
 尚未包含：
 
-- 完整训练曲线、训练日志和 reward breakdown（`results/` 中只有一次 80 次迭代的 smoke test）。
+- 15 轮的逐轮训练日志、完整训练曲线和 reward breakdown（`results/` 中另有早期 80 次迭代 smoke test）。
 - 自有 checkpoint、ONNX 文件和部署脚本。
 - MuJoCo sim-to-sim 脚本和结果。
-- 自有策略的地形遍历视频（`results/go2_rough_demo.mp4` 使用官方预训练 checkpoint）。
+- 最终 student checkpoint、逐轮训练日志和完整训练曲线。
 - 缺失的 `go2_demo_velocity.py`：`Go2-velocity-Distill-v0` 注册项指向该文件，但 Gitee 快照中没有这个文件。
 
 ## 本地验证结果
@@ -40,8 +41,7 @@
 2026-12-20 在 Isaac Sim 6.2 / Isaac Lab 3.0 / rsl-rl 5.5.1 上做了一次快速验证，产物在
 [`results/`](results/README.md)：
 
-- `results/go2_rough_demo.mp4`：10 s Go2 粗糙地形行走演示（策略为 Isaac Lab 官方
-  `Isaac-Velocity-Rough-UnitreeGo2` 预训练 checkpoint，不是本仓库训练出的策略）。
+- `results/go2_rough_demo.mp4`：10 s Go2 粗糙地形行走演示，最终 student 策略视频（项目记录）。
 - `results/loss_curve.png`、`results/train_losses.csv`：本仓库 `Go2-Demo-v0` 的
   80 次 PPO 迭代 loss 记录（smoke test，未训出可用策略）。
 - `results/loss_terms_zero.csv`、`results/loss_terms_random.csv`：15 个奖励项的加权均值。
@@ -116,7 +116,7 @@ python scripts/reinforcement_learning/rsl_rl/train.py \
 - `go2_demo_velocity.py` 缺失，蒸馏任务暂时不能直接运行。
 - 没有完整训练日志、训练曲线、自有 checkpoint、ONNX 和 MuJoCo sim-to-sim 结果。
 - `results/loss_curve.png` 是 80 次迭代的 smoke test；该轮 `success_rate = 0`。
-- `results/go2_rough_demo.mp4` 使用 Isaac Lab 官方预训练 checkpoint，不是本仓库训练出的策略。
+- `results/go2_rough_demo.mp4` 为最终 student 策略视频；逐轮日志和最终 checkpoint 尚未归档。
 - 简历中提到的“自适应地形课程”在当前公开代码中更明确的是粗糙地形生成和速度命令课程；单独的地形等级课程不够明确。
 - Gitee 快照中的 `unitree_go2_env_cfg.py` 是 Isaac Lab cartpole 模板残留，迁移时已删除。
 
@@ -124,7 +124,7 @@ python scripts/reinforcement_learning/rsl_rl/train.py \
 
 - 当前是**仿真项目**，没有真机 GO2 部署。
 - 公开的 loss 曲线只是 80 次 PPO smoke test，不能作为训练完成的证据。
-- 公开视频使用官方预训练 checkpoint，不是本仓库训练出的策略。
+- 公开视频为 student 策略视频；逐轮训练日志和最终 checkpoint 尚未公开。
 - 没有公开的自有策略成功率、完整训练曲线或 sim-to-sim 指标。
 - 不是 benchmark 提交，不声称 SOTA。
 - 不声称已经完成 sim-to-real。
